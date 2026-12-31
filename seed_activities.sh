@@ -3,10 +3,18 @@
 # Prerequisites: giraf-core seeded (seed_dev_data), all services running.
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -f "$SCRIPT_DIR/.env" ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source "$SCRIPT_DIR/.env"
+  set +a
+fi
+
 CORE_URL="${CORE_URL:-http://localhost:8000}"
 WP_URL="${WP_URL:-http://localhost:5171}"
-GIRAF_USER="${GIRAF_USER:-anna}"
-GIRAF_PASS="${GIRAF_PASS:-devpass123}"
+GIRAF_USER="${GIRAF_USER:?set GIRAF_USER in giraf-deploy/.env}"
+GIRAF_PASS="${GIRAF_PASS:?set GIRAF_PASS in giraf-deploy/.env}"
 
 echo "=== Logging in as $GIRAF_USER ==="
 TOKEN=$(curl -sf -X POST "$CORE_URL/api/v1/token/pair" \
